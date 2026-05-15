@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<title>S-Videos | Immersive Short Video Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #03050b;
+    --surface: #0f1219;
+    --surface2: #181e2a;
+    --border: rgba(255,255,255,0.07);
+    --accent: #ff3366;
+    --accent2: #3b86ff;
+    --text: #f1f3f8;
+    --muted: #8b93a7;
+    --sidebar-w: 260px;
+  }
+  html, body { height: 100%; background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; overflow: hidden; }
+  
+  /* Animated gradient background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at 30% 10%, rgba(255,51,102,0.12), transparent 60%),
+                radial-gradient(circle at 85% 70%, rgba(59,134,255,0.08), transparent 55%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  
+  .app { display: flex; height: 100vh; position: relative; z-index: 2; backdrop-filter: blur(0px); }
+
+  /* SIDEBAR PREMIUM */
+  .sidebar { width: var(--sidebar-w); flex-shrink: 0; background: rgba(10, 13, 22, 0.88); backdrop-filter: blur(14px); border-right: 1px solid var(--border); display: flex; flex-direction: column; z-index: 20; }
+  .logo { padding: 24px 24px 20px; font-family: 'Syne', sans-serif; font-weight: 800; font-size: 28px; letter-spacing: -1.5px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--border); }
+  .logo-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); display: inline-block; animation: pulseGlow 1.8s infinite; box-shadow: 0 0 6px var(--accent);}
+  @keyframes pulseGlow { 0%,100%{ opacity: 0.6; transform: scale(0.95);} 50%{ opacity: 1; transform: scale(1.2);} }
+  .logo span { background: linear-gradient(135deg, #fff, var(--accent2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .nav { padding: 20px 0; flex: 1; }
+  .nav-item { display: flex; align-items: center; gap: 14px; padding: 12px 24px; font-size: 14px; font-weight: 500; color: var(--muted); cursor: pointer; transition: all 0.2s; border-radius: 12px; margin: 4px 12px; position: relative; }
+  .nav-item:hover { color: var(--text); background: rgba(255,255,255,0.04); }
+  .nav-item.active { color: var(--text); background: linear-gradient(95deg, rgba(255,51,102,0.12), rgba(59,134,255,0.08)); border-left: 3px solid var(--accent); border-radius: 12px; }
+  .nav-icon { font-size: 22px; width: 28px; text-align: center; }
+  .sidebar-footer { padding: 20px 20px 24px; border-top: 1px solid var(--border); }
+  .upload-btn { width: 100%; padding: 12px; background: linear-gradient(105deg, var(--accent), #ff5e8e); border: none; border-radius: 40px; color: #fff; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 14px; cursor: pointer; transition: all 0.25s; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 5px 14px rgba(255,51,102,0.25);}
+  .upload-btn:hover { transform: translateY(-2px); filter: brightness(1.05); }
+
+  /* MAIN */
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  .topbar { height: 64px; display: flex; align-items: center; padding: 0 28px; gap: 20px; border-bottom: 1px solid var(--border); background: rgba(8, 11, 20, 0.75); backdrop-filter: blur(16px); flex-shrink: 0; z-index: 15; }
+  .tabs { display: flex; gap: 6px; }
+  .tab { padding: 8px 20px; border-radius: 40px; font-size: 13px; font-weight: 600; cursor: pointer; color: var(--muted); transition: all 0.2s; border: 1px solid transparent; }
+  .tab:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+  .tab.active { color: #fff; background: var(--accent); border-color: var(--accent); box-shadow: 0 2px 10px rgba(255,51,102,0.3);}
+  .search-wrap { margin-left: auto; display: flex; align-items: center; gap: 12px; background: var(--surface2); border: 1px solid var(--border); border-radius: 60px; padding: 8px 18px; min-width: 260px; transition: 0.2s; }
+  .search-wrap:focus-within { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(255,51,102,0.2);}
+  .search-wrap input { background: none; border: none; outline: none; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 13px; width: 100%; }
+  .avatar-wrap { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(145deg, var(--accent), var(--accent2)); display: flex; align-items: center; justify-content: center; font-weight: 700; cursor: pointer; flex-shrink: 0; }
+
+  .feed-wrap { flex: 1; display: flex; overflow: hidden; position: relative; }
+
+  /* VERTICAL SNAP SCROLL */
+  .video-area { flex: 1; display: flex; flex-direction: column; align-items: center; overflow-y: auto; scroll-snap-type: y mandatory; padding: 28px 0 32px; scroll-behavior: smooth; }
+  .video-area::-webkit-scrollbar { width: 4px; background: #1c1f2c; }
+  .video-area::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 10px; }
+
+  /* VIDEO CARD CINEMATIC */
+  .video-card { scroll-snap-align: start; width: 360px; margin-bottom: 32px; border-radius: 28px; transition: transform 0.2s; }
+  .video-container { width: 360px; height: 640px; border-radius: 28px; overflow: hidden; background: #0a0c14; position: relative; box-shadow: 0 20px 35px -15px rgba(0,0,0,0.8); border: 1px solid rgba(255,255,255,0.06); }
+  .yt-iframe-wrap { position: absolute; inset: 0; border-radius: 28px; overflow: hidden; z-index: 1; }
+  .yt-iframe-wrap iframe { width: 100%; height: 100%; border: none; pointer-events: none; }
+  .yt-iframe-wrap.active iframe { pointer-events: auto; }
+  .thumb-overlay { position: absolute; inset: 0; border-radius: 28px; overflow: hidden; cursor: pointer; z-index: 5; transition: opacity 0.4s; background: #00000040; }
+  .thumb-overlay img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s; }
+  .thumb-overlay:hover img { transform: scale(1.02); }
+  .thumb-overlay.hidden { opacity: 0; pointer-events: none; }
+  .play-btn-big { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 72px; height: 72px; border-radius: 50%; background: rgba(0,0,0,0.65); backdrop-filter: blur(12px); border: 2px solid rgba(255,255,255,0.9); display: flex; align-items: center; justify-content: center; font-size: 32px; transition: 0.2s; color: white; }
+  .video-overlay { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 26px 18px 24px; background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, transparent 60%); pointer-events: none; border-radius: 28px; z-index: 10; }
+  .video-overlay > * { pointer-events: auto; }
+  .video-user { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .v-avatar { width: 40px; height: 40px; border-radius: 50%; overflow: hidden; flex-shrink: 0; border: 2px solid rgba(255,255,255,0.4); background: var(--surface2); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; }
+  .v-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .video-username { font-size: 15px; font-weight: 700; letter-spacing: -0.2px; color: #fff; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .follow-mini { padding: 6px 14px; border: 1.5px solid rgba(255,255,255,0.65); border-radius: 40px; font-size: 11px; font-weight: 700; background: rgba(0,0,0,0.3); backdrop-filter: blur(4px); cursor: pointer; transition: all 0.2s; color: white; }
+  .follow-mini:hover { background: var(--accent); border-color: var(--accent); }
+  .video-caption { font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.96); line-height: 1.45; margin-bottom: 12px; text-shadow: 0 1px 2px black; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .video-tags { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tag { font-size: 11px; color: var(--accent2); font-weight: 600; background: rgba(0,0,0,0.4); padding: 4px 10px; border-radius: 20px; backdrop-filter: blur(4px);}
+  .duration-badge, .yt-badge, .views-badge { position: absolute; z-index: 12; background: rgba(0,0,0,0.65); backdrop-filter: blur(6px); padding: 4px 12px; border-radius: 40px; font-size: 11px; font-weight: 600; }
+  .yt-badge { top: 16px; left: 16px; background: #ff0000; color: white; }
+  .duration-badge { top: 16px; right: 16px; background: #000000aa; }
+  .views-badge { bottom: 120px; left: 18px; background: rgba(0,0,0,0.6); }
+  .unmute-btn { position: absolute; bottom: 120px; right: 18px; background: rgba(0,0,0,0.7); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.3); border-radius: 60px; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 20; font-size: 18px; transition: 0.2s; }
+  .unmute-btn:hover { background: var(--accent); transform: scale(1.05); }
+
+  .side-actions { display: flex; flex-direction: column; align-items: center; gap: 24px; padding: 24px 14px; flex-shrink: 0; margin-left: 10px; }
+  .action-btn { display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; transition: 0.15s; }
+  .action-btn:hover .action-icon { transform: scale(1.1); }
+  .action-icon { width: 48px; height: 48px; border-radius: 60px; background: rgba(20, 24, 36, 0.8); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; font-size: 22px; transition: 0.2s; border: 1px solid rgba(255,255,255,0.1);}
+  .action-icon.liked { background: rgba(255,51,102,0.25); border-color: var(--accent); color: var(--accent); }
+  .action-count { font-size: 12px; font-weight: 600; color: var(--muted); }
+
+  /* RIGHT PANEL GLASS */
+  .right-panel { width: 300px; flex-shrink: 0; border-left: 1px solid var(--border); overflow-y: auto; padding: 24px 20px; background: rgba(12, 16, 24, 0.7); backdrop-filter: blur(12px); }
+  .right-panel::-webkit-scrollbar { width: 4px; }
+  .panel-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 16px; margin-bottom: 20px; letter-spacing: -0.2px; display: flex; align-items: center; gap: 8px; }
+  .creator-card { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); cursor: pointer; transition: 0.15s; }
+  .creator-card:hover { opacity: 0.9; }
+  .c-ava { width: 44px; height: 44px; border-radius: 50%; overflow: hidden; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-weight: 700; background: #1e2436; }
+  .creator-info { flex: 1; }
+  .creator-name { font-size: 14px; font-weight: 600; }
+  .creator-sub { font-size: 11px; color: var(--muted); }
+  .follow-btn { padding: 6px 18px; border-radius: 40px; border: 1.5px solid var(--accent); background: transparent; color: var(--accent); font-weight: 700; font-size: 11px; cursor: pointer; transition: 0.2s; }
+  .follow-btn.following { background: var(--accent); color: white; border-color: var(--accent); }
+  .trending-tag { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border); cursor: pointer; font-size: 13px; font-weight: 500; transition: 0.1s; color: var(--text); }
+  .trending-tag .t-label { color: var(--accent2); }
+
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(10px); z-index: 200; display: none; align-items: center; justify-content: center; }
+  .modal-backdrop.open { display: flex; }
+  .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 28px; padding: 28px; width: 440px; max-width: 90vw; box-shadow: 0 25px 40px rgba(0,0,0,0.6); }
+  .modal-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 22px; margin-bottom: 20px; }
+  .upload-zone { border: 2px dashed var(--border); border-radius: 20px; padding: 36px; text-align: center; margin-bottom: 18px; transition: 0.2s; cursor: pointer; }
+  .modal-input, .modal-select { width: 100%; padding: 12px 16px; background: var(--surface2); border: 1px solid var(--border); border-radius: 16px; color: var(--text); margin-bottom: 12px; outline: none; font-family: 'DM Sans', sans-serif;}
+  .modal-actions { display: flex; gap: 12px; margin-top: 18px; }
+  .btn-cancel { flex: 1; padding: 12px; background: none; border: 1px solid var(--border); border-radius: 40px; color: var(--muted); cursor: pointer; }
+  .btn-post { flex: 1; padding: 12px; background: var(--accent); border: none; border-radius: 40px; color: white; font-weight: 700; cursor: pointer; }
+
+  .comments-panel { position: fixed; right: 0; bottom: 0; width: 380px; height: 70vh; background: var(--surface); border-radius: 28px 28px 0 0; z-index: 150; display: flex; flex-direction: column; transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1); border-top: 1px solid var(--border); }
+  .comments-panel.open { transform: translateY(0); }
+  .comments-handle { padding: 18px 24px; display: flex; justify-content: space-between; border-bottom: 1px solid var(--border); font-weight: 700; }
+  .comments-list { flex: 1; overflow-y: auto; padding: 12px 20px; }
+  .comment { display: flex; gap: 12px; margin-bottom: 20px; }
+  .c-avatar-sm { width: 32px; height: 32px; border-radius: 50%; background: #2a2f3f; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+  .c-body { flex: 1; }
+  .c-name { font-size: 13px; font-weight: 700; }
+  .c-text { font-size: 13px; color: rgba(255,255,255,0.85); margin-top: 4px; }
+  .comment-input-wrap { padding: 14px 20px; border-top: 1px solid var(--border); display: flex; gap: 12px; }
+  .comment-input { flex: 1; padding: 12px 16px; background: var(--surface2); border-radius: 30px; border: none; color: white; outline: none; }
+  .send-btn { background: var(--accent); border: none; width: 42px; border-radius: 42px; color: white; font-size: 18px; cursor: pointer; }
+  .toast { position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%) translateY(80px); background: #121624dd; backdrop-filter: blur(20px); padding: 10px 20px; border-radius: 60px; font-size: 13px; font-weight: 500; transition: 0.25s; z-index: 250; border: 1px solid var(--border); pointer-events: none; }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .api-badge { position: fixed; bottom: 20px; right: 22px; background: rgba(0,0,0,0.6); backdrop-filter: blur(12px); padding: 6px 14px; border-radius: 30px; font-size: 11px; color: var(--accent2); font-weight: 500; z-index: 30; }
+  .api-dot { width: 8px; height: 8px; background: #2ecc71; border-radius: 50%; display: inline-block; margin-right: 8px; animation: pulse 1.5s infinite; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="logo"><span class="logo-dot"></span><span>S</span>-Videos</div>
+    <nav class="nav">
+      <div class="nav-item active" onclick="setTabNav(this, 'trending shorts')"><span class="nav-icon">🏠</span> For You</div>
+      <div class="nav-item" onclick="setTabNav(this, 'viral dance')"><span class="nav-icon">🔥</span> Trending</div>
+      <div class="nav-item" onclick="setTabNav(this, 'music video')"><span class="nav-icon">🎧</span> Music</div>
+      <div class="nav-item"><span class="nav-icon">❤️</span> Liked</div>
+      <div class="nav-item"><span class="nav-icon">👤</span> Profile</div>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="upload-btn" onclick="openUpload()">+ Create Video</button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="tabs"><div class="tab active" onclick="switchTab(this,'youtube shorts viral')">For You</div><div class="tab" onclick="switchTab(this,'music short video')">Music</div><div class="tab" onclick="switchTab(this,'dance challenge')">Dance</div><div class="tab" onclick="switchTab(this,'comedy clips')">Comedy</div></div>
+      <div class="search-wrap"><span>🔍</span><input type="text" id="searchInput" placeholder="Search shorts..." onkeypress="if(event.key==='Enter')doSearch()"/></div>
+      <div class="avatar-wrap">SV</div>
+    </div>
+    <div class="feed-wrap">
+      <div class="video-area" id="videoArea"><div class="loading-screen" style="display:flex;flex-direction:column;gap:20px;align-items:center;"><div class="spinner" style="width:44px;height:44px;border:3px solid #2a2f44;border-top-color:#ff3366;border-radius:50%;animation:spin 0.8s linear infinite;"></div><div>Loading immersive videos...</div></div></div>
+      <div class="right-panel"><div class="panel-title">✨ Creators</div><div id="creatorList">—</div><div style="margin-top:28px"><div class="panel-title"># Trending Vibes</div><div id="trendingList"></div></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="uploadModal"><div class="modal"><div class="modal-title">Upload Short</div><div class="upload-zone"><div style="font-size:44px;">🎬</div><p>Drag & drop or click to upload</p></div><input placeholder="Caption" class="modal-input"/><div class="modal-actions"><button class="btn-cancel" onclick="closeUpload()">Cancel</button><button class="btn-post" onclick="handlePost()">Post</button></div></div></div>
+<div class="comments-panel" id="commentsPanel"><div class="comments-handle"><span>💬 Comments</span><button class="close-btn" onclick="closeComments()" style="background:none;border:none;color:#aaa;font-size:22px;">✕</button></div><div class="comments-list" id="commentsList"></div><div class="comment-input-wrap"><input class="comment-input" id="commentInput" placeholder="Add comment..." /><button class="send-btn" onclick="postComment()">➤</button></div></div>
+<div class="toast" id="toast"></div>
+<div class="api-badge"><div class="api-dot"></div> YouTube API · Real Shorts</div>
+
+<script>
+const YT_API = 'AIzaSyCwIEDcuxeNza28uyMe6MV8hpJ_vkOXmgs';
+let videos = [], commentsDB = {}, likedSet = new Set(), activeVideo = null;
+const fallbackAvatars = ['🎬','⚡','🎧','🔥','🎨','💎'];
+
+function esc(s){ if(!s) return ''; return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function formatNum(n){ let num=parseInt(n)||0; return num>1e6?(num/1e6).toFixed(1)+'M':num>1e3?(num/1e3).toFixed(1)+'K':num+''; }
+function parseDuration(iso){ const match=iso.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/); let m=+(match?.[2]||0), s=+(match?.[3]||0); return `${m}:${s<10?'0'+s:s}`; }
+function getTags(title){ return title.split(/\s/).filter(w=>w.length>4 && w.match(/[a-zA-Z]/)).slice(0,2).map(w=>'#'+w.slice(0,12).toLowerCase()); }
+
+async function fetchVideos(query){
+  const area=document.getElementById('videoArea');
+  area.innerHTML=`<div class="loading-screen"><div class="spinner" style="width:44px;height:44px;border:3px solid #2a2f44;border-top-color:#ff3366;border-radius:50%;animation:spin 0.8s linear infinite;"></div><div>loading fresh shorts...</div></div>`;
+  try {
+    const searchRes=await fetch(`https://www.googleapis.com/youtube/v3/search?part=snippet&q=${encodeURIComponent(query)}&type=video&videoDuration=short&maxResults=24&key=${YT_API}`);
+    const searchData=await searchRes.json();
+    if(searchData.error) throw new Error(searchData.error.message);
+    const ids=searchData.items?.map(i=>i.id.videoId).filter(Boolean).join(',')||'';
+    if(!ids){ area.innerHTML=`<div class="error-screen">⚠️ No videos found. Try another search.</div>`; return; }
+    const vidRes=await fetch(`https://www.googleapis.com/youtube/v3/videos?part=contentDetails,statistics,snippet&id=${ids}&key=${YT_API}`);
+    const vidData=await vidRes.json();
+    const shortVids=(vidData.items||[]).filter(v=>{ const dur=v.contentDetails.duration; return !dur.includes('H') && (parseInt(dur.match(/(\d+)M/)?.[1]||0)<2); }).slice(0,14);
+    if(!shortVids.length){ area.innerHTML=`<div class="error-screen">No short videos (<2min) found.</div>`; return; }
+    videos=shortVids.map((v,i)=>({
+      id:v.id, ytId:v.id, title:v.snippet.title, channel:v.snippet.channelTitle, channelId:v.snippet.channelId,
+      thumb:v.snippet.thumbnails.maxres?.url||v.snippet.thumbnails.high?.url||v.snippet.thumbnails.medium?.url,
+      likes:formatNum(v.statistics.likeCount), views:formatNum(v.statistics.viewCount), comments:formatNum(v.statistics.commentCount),
+      duration:parseDuration(v.contentDetails.duration), tags:getTags(v.snippet.title),
+      avatarFallback:fallbackAvatars[i%fallbackAvatars.length]
+    }));
+    for(let v of videos) if(!commentsDB[v.id]) commentsDB[v.id]=[];
+    await enrichChannelThumbs();
+    renderFeed();
+    buildCreatorsSidebar();
+    buildTrendingTags();
+  } catch(e){ area.innerHTML=`<div class="error-screen">⚠️ API error: ${esc(e.message)}<br/><button onclick="fetchVideos('trending shorts')" style="margin-top:12px;background:#ff3366;border:none;padding:8px 20px;border-radius:40px;">Retry</button></div>`; }
+}
+
+async function enrichChannelThumbs(){
+  const channelMap={};
+  for(let v of videos) channelMap[v.channelId]=null;
+  const chIds=Object.keys(channelMap).join(',');
+  if(!chIds) return;
+  try{
+    const res=await fetch(`https://www.googleapis.com/youtube/v3/channels?part=snippet&id=${chIds}&key=${YT_API}`);
+    const data=await res.json();
+    for(let item of data.items||[]){ channelMap[item.id]=item.snippet.thumbnails.default?.url; }
+    videos.forEach(v=>{ v.channelThumb=channelMap[v.channelId]||null; });
+  }catch(e){}
+}
+
+function renderFeed(){
+  const html=videos.map(v=>`
+    <div class="video-card">
+      <div style="display:flex;">
+        <div class="video-container">
+          <div class="yt-iframe-wrap" id="wrap-${v.id}"><iframe src="https://www.youtube.com/embed/${v.ytId}?autoplay=0&controls=0&rel=0&modestbranding=1&playsinline=1" allow="autoplay;encrypted-media;gyroscope" allowfullscreen></iframe></div>
+          <div class="thumb-overlay" id="overlay-${v.id}" onclick="playVideo('${v.id}')"><img src="${esc(v.thumb)}" loading="lazy" /><div class="play-btn-big">▶</div></div>
+          <div class="video-overlay">
+            <div class="video-user"><div class="v-avatar">${v.channelThumb?`<img src="${esc(v.channelThumb)}"/>`:v.avatarFallback}</div><div class="video-username">${esc(v.channel)}</div><div class="follow-mini" onclick="event.stopPropagation();followMini(this)">Follow</div></div>
+            <div class="video-caption">${esc(v.title)}</div><div class="video-tags">${v.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+          </div>
+          <div class="yt-badge">YouTube Short</div><div class="duration-badge">${v.duration}</div><div class="views-badge">👁 ${v.views}</div>
+          <div class="unmute-btn" onclick="event.stopPropagation();unmuteVideo('${v.id}')">🔇</div>
+        </div>
+        <div class="side-actions">
+          <div class="action-btn" onclick="toggleLike('${v.id}')"><div class="action-icon ${likedSet.has(v.id)?'liked':''}" id="likeIcon-${v.id}">❤️</div><div class="action-count" id="likeCount-${v.id}">${v.likes}</div></div>
+          <div class="action-btn" onclick="openCommentPanel('${v.id}')"><div class="action-icon">💬</div><div class="action-count">${v.comments}</div></div>
+          <div class="action-btn" onclick="window.open('https://youtube.com/watch?v=${v.ytId}','_blank')"><div class="action-icon">↗️</div><div class="action-count">Open</div></div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+  document.getElementById('videoArea').innerHTML=html;
+}
+
+function playVideo(id){
+  const overlay=document.getElementById('overlay-'+id);
+  const wrapDiv=document.getElementById('wrap-'+id);
+  const iframe=wrapDiv?.querySelector('iframe');
+  if(!iframe) return;
+  overlay.classList.add('hidden');
+  wrapDiv.classList.add('active');
+  let src=iframe.src;
+  if(!src.includes('autoplay=1')) src+=(src.includes('?')?'&':'?')+'autoplay=1&mute=0';
+  iframe.src=src;
+  setTimeout(()=>{ try{ iframe.contentWindow.postMessage('{"event":"command","func":"playVideo","args":""}','*'); }catch(e){} },120);
+  showToast('🔊 Press the speaker icon to unmute');
+}
+function unmuteVideo(id){
+  const wrap=document.getElementById('wrap-'+id);
+  const iframe=wrap?.querySelector('iframe');
+  const btn=document.querySelector(`.unmute-btn[onclick*="unmuteVideo('${id}')"]`);
+  if(iframe){
+    try{ iframe.contentWindow.postMessage('{"event":"command","func":"unMute","args":""}','*'); btn&&(btn.innerHTML='🔊'); showToast('Audio enabled'); }
+    catch(e){ showToast('Click video to unmute'); }
+  }
+}
+function toggleLike(id){
+  if(likedSet.has(id)){ likedSet.delete(id); document.getElementById('likeIcon-'+id).classList.remove('liked'); showToast('❤️ Removed like');}
+  else{ likedSet.add(id); document.getElementById('likeIcon-'+id).classList.add('liked'); showToast('👍 Liked!'); }
+}
+function openCommentPanel(id){
+  activeVideo=id;
+  const list=commentsDB[id]||[];
+  document.getElementById('commentsList').innerHTML=list.length?list.map(c=>`<div class="comment"><div class="c-avatar-sm">U</div><div class="c-body"><div class="c-name">${esc(c.name)}</div><div class="c-text">${esc(c.text)}</div></div></div>`).join(''):'<div style="text-align:center;color:#8b93a7;">No comments yet</div>';
+  document.getElementById('commentsPanel').classList.add('open');
+}
+function postComment(){
+  const inp=document.getElementById('commentInput'), val=inp.value.trim();
+  if(!val||!activeVideo)return;
+  if(!commentsDB[activeVideo]) commentsDB[activeVideo]=[];
+  commentsDB[activeVideo].push({name:'You',text:val,time:'now'});
+  inp.value=''; openCommentPanel(activeVideo); showToast('💬 Comment posted');
+}
+function closeComments(){ document.getElementById('commentsPanel').classList.remove('open'); activeVideo=null; }
+function followMini(btn){ if(btn.innerText==='Follow'){ btn.innerText='Following'; btn.style.background='#ff3366'; btn.style.borderColor='#ff3366'; } else{ btn.innerText='Follow'; btn.style.background=''; } }
+function buildCreatorsSidebar(){
+  const uniq=[...new Map(videos.map(v=>[v.channelId,v])).values()].slice(0,6);
+  const html=uniq.map((c,i)=>`<div class="creator-card"><div class="c-ava">${c.avatarFallback}</div><div class="creator-info"><div class="creator-name">${esc(c.channel)}</div><div class="creator-sub">${c.views} views</div></div><button class="follow-btn" id="cf-${i}" onclick="this.classList.toggle('following');this.innerText=this.classList.contains('following')?'Following':'Follow';">Follow</button></div>`).join('');
+  document.getElementById('creatorList').innerHTML=html||'<div style="color:#8b93a7;">No creators</div>';
+}
+function buildTrendingTags(){
+  const trends=[{tag:'#ShortViral',count:'82M'},{tag:'#MusicShorts',count:'47M'},{tag:'#DanceCraze',count:'36M'},{tag:'#CinematicReels',count:'29M'}];
+  document.getElementById('trendingList').innerHTML=trends.map(t=>`<div class="trending-tag"><div class="t-label">${t.tag}</div><div>${t.count}</div></div>`).join('');
+}
+let currentQ='youtube shorts viral';
+function switchTab(el,q){ document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active')); el.classList.add('active'); currentQ=q; fetchVideos(q); }
+function setTabNav(el,q){ document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active')); el.classList.add('active'); fetchVideos(q); }
+function doSearch(){ const q=document.getElementById('searchInput').value.trim(); if(q) fetchVideos(q+' short video'); }
+function openUpload(){ document.getElementById('uploadModal').classList.add('open'); }
+function closeUpload(){ document.getElementById('uploadModal').classList.remove('open'); }
+function handlePost(){ closeUpload(); showToast('✨ Video uploaded (demo)'); }
+let toastTimer;
+function showToast(msg){ const t=document.getElementById('toast'); t.innerText=msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2300); }
+document.getElementById('uploadModal')?.addEventListener('click',e=>{if(e.target===document.getElementById('uploadModal')) closeUpload();});
+fetchVideos('youtube shorts viral trending');
+</script>
+</body>
+</html>

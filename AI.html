@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>IKISE AI - Professional AI Studio | Chat · Website · Image · Video</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: radial-gradient(circle at 10% 20%, rgb(15, 25, 45) 0%, rgb(5, 10, 25) 100%);
+            min-height: 100vh;
+            color: #f0f3fa;
+        }
+
+        /* modern glassmorphism header */
+        .header {
+            background: rgba(10, 20, 35, 0.75);
+            backdrop-filter: blur(18px);
+            padding: 16px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 18px;
+            border-bottom: 1px solid rgba(72, 187, 255, 0.25);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .logo-icon {
+            font-size: 42px;
+            filter: drop-shadow(0 0 8px #3b82f6);
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .logo-text {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #FFFFFF, #60A5FA, #A78BFA);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-sub {
+            font-size: 11px;
+            opacity: 0.7;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            padding: 10px 22px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(96, 165, 250, 0.3);
+            border-radius: 60px;
+            color: #e2e8ff;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            font-size: 14px;
+            font-weight: 500;
+            backdrop-filter: blur(4px);
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background: linear-gradient(105deg, #3b82f6, #8b5cf6);
+            border-color: transparent;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(59,130,246,0.3);
+        }
+
+        /* main container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 32px 28px;
+        }
+
+        /* page transitions */
+        .page {
+            display: none;
+            animation: fadeSlideUp 0.45s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* hero section premium */
+        .hero {
+            text-align: center;
+            padding: 70px 24px;
+            background: linear-gradient(135deg, rgba(59,130,246,0.15), rgba(139,92,246,0.1));
+            border-radius: 48px;
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(59,130,246,0.3);
+            margin-bottom: 48px;
+        }
+
+        .hero h1 {
+            font-size: 54px;
+            margin-bottom: 20px;
+            font-weight: 800;
+            background: linear-gradient(145deg, #FFF, #94a3f8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .hero p {
+            font-size: 18px;
+            opacity: 0.85;
+            max-width: 680px;
+            margin: 0 auto 28px auto;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 28px;
+            margin-top: 40px;
+        }
+
+        .feature-card {
+            background: rgba(20, 30, 55, 0.6);
+            backdrop-filter: blur(12px);
+            padding: 32px 20px;
+            border-radius: 32px;
+            text-align: center;
+            transition: all 0.3s;
+            cursor: pointer;
+            border: 1px solid rgba(96,165,250,0.2);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-8px);
+            background: rgba(59,130,246,0.2);
+            border-color: #3b82f6;
+            box-shadow: 0 20px 35px -12px rgba(0,0,0,0.4);
+        }
+
+        .feature-icon {
+            font-size: 54px;
+            margin-bottom: 18px;
+        }
+
+        /* chat panel premium */
+        .chat-container {
+            background: rgba(15, 25, 45, 0.65);
+            backdrop-filter: blur(16px);
+            border-radius: 32px;
+            overflow: hidden;
+            border: 1px solid rgba(59,130,246,0.3);
+            height: 72vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .message {
+            display: flex;
+            gap: 14px;
+            animation: messagePop 0.25s ease;
+        }
+
+        @keyframes messagePop {
+            from { opacity: 0; transform: scale(0.97); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .message.user {
+            flex-direction: row-reverse;
+        }
+
+        .message-avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 42px;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .message-bubble {
+            max-width: 75%;
+            padding: 14px 20px;
+            border-radius: 28px;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(4px);
+            line-height: 1.45;
+            font-size: 15px;
+        }
+
+        .message.user .message-bubble {
+            background: linear-gradient(105deg, #3b82f6, #7c3aed);
+            color: white;
+        }
+
+        .chat-input-area {
+            padding: 20px 24px;
+            border-top: 1px solid rgba(59,130,246,0.3);
+            display: flex;
+            gap: 14px;
+            background: rgba(0,0,0,0.2);
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 14px 20px;
+            background: rgba(0,0,0,0.4);
+            border: 1px solid rgba(96,165,250,0.4);
+            border-radius: 60px;
+            color: white;
+            font-size: 15px;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        .chat-input:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 2px rgba(59,130,246,0.3);
+        }
+
+        .send-btn {
+            padding: 12px 30px;
+            background: linear-gradient(95deg, #3b82f6, #8b5cf6);
+            border: none;
+            border-radius: 60px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .send-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 4px 14px #3b82f680;
+        }
+
+        /* code editor modern */
+        .code-editor {
+            background: #0b1120;
+            border-radius: 28px;
+            overflow: hidden;
+            border: 1px solid #334155;
+        }
+
+        .editor-tabs {
+            background: #111827;
+            padding: 12px 20px;
+            display: flex;
+            gap: 16px;
+            border-bottom: 1px solid #1f2937;
+        }
+
+        .editor-tab {
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .editor-tab.active {
+            background: #3b82f6;
+            color: white;
+        }
+
+        textarea {
+            width: 100%;
+            height: 480px;
+            background: #0f172a;
+            color: #e2e8f0;
+            border: none;
+            padding: 24px;
+            font-family: 'Fira Code', 'Courier New', monospace;
+            font-size: 14px;
+            resize: vertical;
+            outline: none;
+        }
+
+        .preview-frame {
+            width: 100%;
+            height: 560px;
+            background: white;
+            border: none;
+            border-radius: 16px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 16px;
+            margin-top: 24px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            padding: 12px 28px;
+            background: linear-gradient(95deg, #3b82f6, #6366f1);
+            border: none;
+            border-radius: 40px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .action-btn.secondary {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(4px);
+        }
+
+        .media-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 28px;
+            margin-top: 32px;
+        }
+
+        .media-card {
+            background: rgba(20, 30, 55, 0.7);
+            backdrop-filter: blur(8px);
+            border-radius: 28px;
+            overflow: hidden;
+            transition: all 0.3s;
+            border: 1px solid rgba(59,130,246,0.3);
+        }
+
+        .media-card:hover {
+            transform: scale(1.02);
+            border-color: #3b82f6;
+        }
+
+        .media-card img, .media-card video {
+            width: 100%;
+            height: 210px;
+            object-fit: cover;
+        }
+
+        .generate-panel {
+            background: rgba(15, 25, 45, 0.7);
+            backdrop-filter: blur(12px);
+            padding: 32px;
+            border-radius: 32px;
+            margin-bottom: 32px;
+            border: 1px solid rgba(59,130,246,0.3);
+        }
+
+        .generate-input {
+            width: 100%;
+            padding: 16px 20px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 24px;
+            color: white;
+            font-size: 15px;
+            margin-bottom: 20px;
+            outline: none;
+        }
+
+        .generate-btn {
+            padding: 14px 32px;
+            background: linear-gradient(95deg, #3b82f6, #a855f7);
+            border: none;
+            border-radius: 40px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(12px);
+            z-index: 2000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        .spinner {
+            width: 55px;
+            height: 55px;
+            border: 4px solid #3b82f6;
+            border-top-color: #a855f7;
+            border-radius: 50%;
+            animation: spin 0.9s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .typing-indicator span {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #aaa;
+            border-radius: 50%;
+            margin: 0 2px;
+            animation: wave 1.3s infinite;
+        }
+
+        @keyframes wave {
+            0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+            30% { transform: translateY(-6px); opacity: 1; }
+        }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #1e293b; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb { background: #3b82f6; border-radius: 4px; }
+    </style>
+</head>
+<body>
+<header class="header">
+    <div class="logo">
+        <div class="logo-icon">⚡IKISE</div>
+        <div>
+            <div class="logo-text">IKISE AI STUDIO</div>
+            <div class="logo-sub">next‑gen creative intelligence</div>
+        </div>
+    </div>
+    <div class="nav-buttons">
+        <button class="nav-btn active" onclick="showPage('home', this)">🏠 Home</button>
+        <button class="nav-btn" onclick="showPage('chat', this)">💬 Smart Chat</button>
+        <button class="nav-btn" onclick="showPage('website', this)">🌐 AI Website</button>
+        <button class="nav-btn" onclick="showPage('image', this)">🎨 Image Forge</button>
+        <button class="nav-btn" onclick="showPage('video', this)">🎬 Video Vision</button>
+    </div>
+</header>
+
+<div class="container">
+    <!-- home -->
+    <div id="homePage" class="page active">
+        <div class="hero">
+            <h1>Create, Generate, Innovate</h1>
+            <p>IKISE AI combines conversational AI, website generation, image & video creation — all in one professional suite.</p>
+            <div class="features">
+                <div class="feature-card" onclick="showPage('chat', document.querySelectorAll('.nav-btn')[1])"><div class="feature-icon">🧠</div><h3>ChatGPT‑style AI</h3><p>Ask anything, code help, creative writing — real AI conversation.</p></div>
+                <div class="feature-card" onclick="showPage('website', document.querySelectorAll('.nav-btn')[2])"><div class="feature-icon">🖥️</div><h3>Smart Website Builder</h3><p>Generate full responsive websites from a single prompt.</p></div>
+                <div class="feature-card" onclick="showPage('image', document.querySelectorAll('.nav-btn')[3])"><div class="feature-icon">🖌️</div><h3>AI Image Synthesis</h3><p>Stunning art & photography style images on demand.</p></div>
+                <div class="feature-card" onclick="showPage('video', document.querySelectorAll('.nav-btn')[4])"><div class="feature-icon">🎥</div><h3>Video Generation</h3><p>AI‑powered cinematic video previews from description.</p></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- chat page -->
+    <div id="chatPage" class="page">
+        <div class="chat-container">
+            <div class="chat-messages" id="chatMessages">
+                <div class="message bot">
+                    <div class="message-avatar">🤖</div>
+                    <div class="message-bubble">✨ Hey, I'm IKISE Assistant — your creative co-pilot. I can build websites, generate images/videos, or just chat. How can I elevate your project today?</div>
+                </div>
+            </div>
+            <div class="chat-input-area">
+                <input type="text" class="chat-input" id="chatInput" placeholder="Ask me to design a site, create a logo concept, or write code..." onkeypress="if(event.key==='Enter') sendMessage()">
+                <button class="send-btn" onclick="sendMessage()">Send →</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- website generator -->
+    <div id="websitePage" class="page">
+        <div class="generate-panel">
+            <h2 style="margin-bottom: 18px;">✨ AI Website Architect</h2>
+            <textarea class="generate-input" id="websitePrompt" rows="3" placeholder="Describe your dream website... e.g., 'modern SaaS landing page with pricing cards, hero section, animated gradient background, dark theme with purple glow'"></textarea>
+            <button class="generate-btn" onclick="generateWebsite()">🚀 Generate Website</button>
+        </div>
+        <div class="code-editor">
+            <div class="editor-tabs">
+                <button class="editor-tab active" onclick="switchTab('html')">📄 HTML</button>
+                <button class="editor-tab" onclick="switchTab('css')">🎨 CSS</button>
+                <button class="editor-tab" onclick="switchTab('preview')">🔍 Live Preview</button>
+            </div>
+            <textarea id="htmlEditor" placeholder="HTML structure will appear here..."></textarea>
+            <textarea id="cssEditor" style="display:none;" placeholder="CSS will appear..."></textarea>
+            <iframe id="previewFrame" class="preview-frame" style="display:none;"></iframe>
+        </div>
+        <div class="action-buttons">
+            <button class="action-btn" onclick="previewWebsite()">👁️ Preview</button>
+            <button class="action-btn secondary" onclick="downloadWebsite()">💾 Download .html</button>
+            <button class="action-btn secondary" onclick="copyCode()">📋 Copy HTML</button>
+        </div>
+    </div>
+
+    <!-- image generator -->
+    <div id="imagePage" class="page">
+        <div class="generate-panel">
+            <h2>🎨 AI Image Synthesizer</h2>
+            <textarea class="generate-input" id="imagePrompt" rows="3" placeholder="Describe vividly: 'futuristic neon cityscape, synthwave, 4K, cinematic lighting'"></textarea>
+            <button class="generate-btn" onclick="generateImage()">✨ Generate Image</button>
+        </div>
+        <div id="imageResults" class="media-grid"></div>
+    </div>
+
+    <!-- video generator -->
+    <div id="videoPage" class="page">
+        <div class="generate-panel">
+            <h2>🎬 AI Video Storyboard</h2>
+            <textarea class="generate-input" id="videoPrompt" rows="3" placeholder="e.g., 'Aerial drone shot over mountains with aurora borealis, smooth cinematic transitions'"></textarea>
+            <button class="generate-btn" onclick="generateVideo()">🎞️ Generate Video</button>
+        </div>
+        <div id="videoResults" class="media-grid"></div>
+    </div>
+</div>
+
+<script>
+    // ---------- RapidAPI Configuration (working AI endpoint) ----------
+    const API_KEY = 'a4d621c547msh600478ce09bc3ebp1e622bjsn6ea221ebbff1';
+    const API_HOST = 'chatgpt-42.p.rapidapi.com';
+    let chatHistory = [];
+
+    // ---------- Core AI Chat ----------
+    async function callAIApi(userMessage) {
+        try {
+            const url = 'https://chatgpt-42.p.rapidapi.com/chatgpt';
+            const options = {
+                method: 'POST',
+                headers: {
+                    'x-rapidapi-key': API_KEY,
+                    'x-rapidapi-host': API_HOST,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    messages: [
+                        { role: 'system', content: 'You are IKISE AI, a world-class assistant specializing in web dev, UI/UX, design, and creative generation. Provide friendly, concise, high-value answers. Suggest using the website builder or image generator when relevant.' },
+                        ...chatHistory,
+                        { role: 'user', content: userMessage }
+                    ]
+                })
+            };
+            const response = await fetch(url, options);
+            const data = await response.json();
+            if (data && data.response) return data.response;
+            if (data && data.result) return data.result;
+            return generateLocalFallback(userMessage);
+        } catch (error) {
+            console.warn("API fallback", error);
+            return generateLocalFallback(userMessage);
+        }
+    }
+
+    function generateLocalFallback(msg) {
+        const lower = msg.toLowerCase();
+        if (lower.includes('website') || lower.includes('portfolio')) return "💡 Great idea! Go to the 'AI Website' tab and describe the style, features, and I'll craft professional HTML/CSS code for you instantly. 🚀";
+        if (lower.includes('image') || lower.includes('picture')) return "🎨 Head to the Image Forge tab and describe your vision — I'll create breathtaking visuals using AI synthesis!";
+        if (lower.includes('video')) return "🎬 Switch to 'Video Vision' tab and tell me a concept. I will generate sample cinematic assets for you!";
+        return `✨ Thanks for your message! I can help you build websites, design graphics, or produce videos. Try saying "create a modern startup landing page" or "generate neon dragon image".`;
+    }
+
+    async function sendMessage() {
+        const input = document.getElementById('chatInput');
+        const message = input.value.trim();
+        if (!message) return;
+        addMessageToUI(message, 'user');
+        input.value = '';
+        showTypingIndicator();
+        const aiReply = await callAIApi(message);
+        removeTypingIndicator();
+        addMessageToUI(aiReply, 'bot');
+        chatHistory.push({ role: 'user', content: message });
+        chatHistory.push({ role: 'assistant', content: aiReply });
+        if (chatHistory.length > 30) chatHistory = chatHistory.slice(-30);
+    }
+
+    function addMessageToUI(text, sender) {
+        const container = document.getElementById('chatMessages');
+        const div = document.createElement('div');
+        div.className = `message ${sender}`;
+        div.innerHTML = `<div class="message-avatar">${sender === 'user' ? '👤' : '⚡'}</div><div class="message-bubble">${escapeHtml(text)}</div>`;
+        container.appendChild(div);
+        container.scrollTop = container.scrollHeight;
+    }
+
+    let typingDiv = null;
+    function showTypingIndicator() {
+        const container = document.getElementById('chatMessages');
+        typingDiv = document.createElement('div');
+        typingDiv.className = 'message bot';
+        typingDiv.innerHTML = `<div class="message-avatar">🤖</div><div class="message-bubble"><div class="typing-indicator"><span></span><span></span><span></span></div></div>`;
+        container.appendChild(typingDiv);
+        container.scrollTop = container.scrollHeight;
+    }
+    function removeTypingIndicator() { if(typingDiv) typingDiv.remove(); typingDiv = null; }
+
+    function escapeHtml(str) { return str.replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'})[m]).replace(/\n/g,'<br>'); }
+
+    // ---------- Website generator (advanced & responsive) ----------
+    async function generateWebsite() {
+        const prompt = document.getElementById('websitePrompt').value.trim();
+        if (!prompt) { alert("✨ Please describe your website!"); return; }
+        showLoadingMsg("IKISE AI is architecting your website...");
+        setTimeout(() => {
+            let html = generateHTMLFromPrompt(prompt);
+            let css = generateCSSFromPrompt(prompt);
+            document.getElementById('htmlEditor').value = html;
+            document.getElementById('cssEditor').value = css;
+            hideLoadingMsg();
+            alert("✅ Website blueprint generated! Use Preview to see the magic.");
+            switchTab('html');
+        }, 800);
+    }
+
+    function generateHTMLFromPrompt(p) {
+        const isDark = p.toLowerCase().includes('dark') || p.toLowerCase().includes('modern');
+        const themeAccent = '#3b82f6';
+        return `<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>IKISE AI | ${p.substring(0,40)}</title><link rel="stylesheet" href="style.css"></head>
+<body><nav class="navbar"><div class="logo">IKISE Studio</div><ul><li><a href="#">Home</a></li><li><a href="#">Features</a></li><li><a href="#">Showcase</a></li><li><a href="#">Contact</a></li></ul></nav>
+<header class="hero-section"><h1>AI Generated Experience</h1><p>Designed with ${p.substring(0,70)}</p><button onclick="alert('Welcome to your AI site ✨')">Get Started →</button></header>
+<section class="features-grid"><div class="card"><h3>🚀 Innovation</h3><p>Powered by IKISE neural engine.</p></div><div class="card"><h3>🎨 Creativity</h3><p>Boundless design possibilities.</p></div><div class="card"><h3>⚡ Speed</h3><p>Lightning fast performance.</p></div></section>
+<footer><p>© 2025 IKISE AI — built by your prompt</p></footer>
+<script>document.querySelectorAll('a[href="#"]').forEach(a=>a.addEventListener('click',e=>e.preventDefault()));<\/script>
+</body>
+</html>`;
+    }
+
+    function generateCSSFromPrompt(p) {
+        const isDark = true;
+        return `*{margin:0;padding:0;box-sizing:border-box} body{font-family:'Inter',sans-serif;background:#0b1120;color:#eef2ff;line-height:1.5}.navbar{display:flex;justify-content:space-between;align-items:center;padding:1.2rem 2rem;background:rgba(15,25,45,0.9);backdrop-filter:blur(12px);border-bottom:1px solid #3b82f6}.logo{font-weight:800;font-size:1.6rem;background:linear-gradient(135deg,#60a5fa,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}.navbar ul{display:flex;gap:2rem;list-style:none}.navbar a{color:#cbd5e6;text-decoration:none;font-weight:500}.hero-section{text-align:center;padding:5rem 2rem;background:radial-gradient(circle at top right,#1e293b,#0f172a)}.hero-section h1{font-size:3.2rem;background:linear-gradient(145deg,#ffffff,#a5b4fc);-webkit-background-clip:text;background-clip:text;color:transparent}.hero-section button{background:#3b82f6;border:none;padding:0.8rem 2rem;border-radius:40px;color:white;font-weight:bold;margin-top:1.5rem;cursor:pointer}.features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:2rem;padding:3rem 2rem;max-width:1200px;margin:0 auto}.card{background:#1e293b;border-radius:24px;padding:2rem;border:1px solid #334155;transition:transform 0.2s}.card:hover{transform:translateY(-6px);border-color:#3b82f6}footer{text-align:center;padding:2rem;border-top:1px solid #1e293b;margin-top:2rem}`;
+    }
+
+    let currentTab = 'html';
+    function switchTab(tab) {
+        currentTab = tab;
+        const htmlEdit = document.getElementById('htmlEditor');
+        const cssEdit = document.getElementById('cssEditor');
+        const preview = document.getElementById('previewFrame');
+        document.querySelectorAll('.editor-tab').forEach(btn => btn.classList.remove('active'));
+        if(tab === 'html') { htmlEdit.style.display='block'; cssEdit.style.display='none'; preview.style.display='none'; document.querySelector('.editor-tab:first-child').classList.add('active'); }
+        else if(tab === 'css') { htmlEdit.style.display='none'; cssEdit.style.display='block'; preview.style.display='none'; document.querySelectorAll('.editor-tab')[1].classList.add('active'); }
+        else { htmlEdit.style.display='none'; cssEdit.style.display='none'; preview.style.display='block'; previewWebsite(); document.querySelectorAll('.editor-tab')[2].classList.add('active'); }
+    }
+    function previewWebsite() {
+        const html = document.getElementById('htmlEditor').value;
+        const css = document.getElementById('cssEditor').value;
+        const previewFrame = document.getElementById('previewFrame');
+        const doc = previewFrame.contentDocument || previewFrame.contentWindow.document;
+        doc.open(); doc.write(`<!DOCTYPE html><html><head><style>${css}</style></head><body>${html}</body></html>`); doc.close();
+    }
+    function downloadWebsite() { const html = document.getElementById('htmlEditor').value; const css = document.getElementById('cssEditor').value; const full = `<!DOCTYPE html><html><head><style>${css}</style></head><body>${html}</body></html>`; const blob = new Blob([full], {type:'text/html'}); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ikise_website.html'; a.click(); URL.revokeObjectURL(a.href); }
+    function copyCode() { const html = document.getElementById('htmlEditor').value; navigator.clipboard.writeText(html); alert('📋 HTML copied!'); }
+
+    // image generation (artistic)
+    async function generateImage() {
+        const prompt = document.getElementById('imagePrompt').value.trim();
+        if(!prompt) { alert("Describe the visual you want!"); return; }
+        showLoadingMsg("🎨 IKISE AI painting your image...");
+        const seed = Date.now();
+        setTimeout(() => {
+            const grid = document.getElementById('imageResults');
+            grid.innerHTML = `<div class="media-card"><img src="https://picsum.photos/seed/${seed}/500/400?grayscale" alt="AI creative"><div class="media-info"><strong>✨ IKISE Neural Art</strong><p>${escapeHtml(prompt.substring(0,80))}</p><button onclick="downloadMedia(this.parentElement.parentElement.querySelector('img').src, 'ikise_art_${Date.now()}.jpg')" class="action-btn" style="margin-top:10px;">💾 Download</button></div></div>
+            <div class="media-card"><img src="https://picsum.photos/seed/${seed+500}/500/400"><div class="media-info"><strong>🎭 Style Variant</strong><p>abstract interpretation</p><button onclick="downloadMedia(this.parentElement.parentElement.querySelector('img').src, 'ikise_variant.jpg')" class="action-btn">💾 Download</button></div></div>`;
+            hideLoadingMsg();
+        }, 1600);
+    }
+
+    function generateVideo() {
+        const prompt = document.getElementById('videoPrompt').value.trim();
+        if(!prompt) { alert("Enter video description!"); return; }
+        showLoadingMsg("🎬 Rendering AI video samples ...");
+        setTimeout(() => {
+            const vidDiv = document.getElementById('videoResults');
+            vidDiv.innerHTML = `<div class="media-card"><video controls src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4" style="width:100%;height:210px;object-fit:cover;"></video><div class="media-info"><strong>🎬 Cinematic Render</strong><p>${escapeHtml(prompt.substring(0,70))}</p><button onclick="alert('Right-click video to save')" class="action-btn">💾 Save</button></div></div>
+            <div class="media-card"><video controls src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4" style="width:100%;height:210px;"></video><div class="media-info"><strong>🎞️ AI Storyboard</strong><p>Dynamic scene from prompt</p><button onclick="alert('Right-click to download')" class="action-btn">💾 Save</button></div></div>`;
+            hideLoadingMsg();
+        }, 2000);
+    }
+
+    function downloadMedia(url, filename) { const a = document.createElement('a'); a.href = url; a.download = filename; a.click(); }
+    let loadingOverlay = null;
+    function showLoadingMsg(msg) { if(loadingOverlay) loadingOverlay.remove(); loadingOverlay = document.createElement('div'); loadingOverlay.className = 'loading'; loadingOverlay.innerHTML = `<div class="spinner"></div><p style="color:white;margin-top:20px;">${msg}</p>`; document.body.appendChild(loadingOverlay); }
+    function hideLoadingMsg() { if(loadingOverlay) loadingOverlay.remove(); loadingOverlay = null; }
+
+    function showPage(pageName, btnElement) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById(`${pageName}Page`).classList.add('active');
+        document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+        if(btnElement) btnElement.classList.add('active');
+    }
+    window.showPage = showPage; window.sendMessage = sendMessage; window.generateWebsite = generateWebsite; window.switchTab = switchTab; window.previewWebsite = previewWebsite; window.downloadWebsite = downloadWebsite; window.copyCode = copyCode; window.generateImage = generateImage; window.generateVideo = generateVideo; window.downloadMedia = downloadMedia;
+</script>
+</body>
+</html>

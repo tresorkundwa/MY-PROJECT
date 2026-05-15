@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>MSM-Hub | Movies, Sports & Music - Premium Entertainment Hub</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0a0a0a;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        /* modern glass header */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(10, 10, 10, 0.92);
+            backdrop-filter: blur(14px);
+            padding: 12px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .logo:hover { transform: scale(1.02); }
+        .logo-icon { font-size: 32px; filter: drop-shadow(0 0 6px #ff2d55); }
+        .logo-text {
+            font-size: 26px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ffffff, #ff2d55);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+        }
+
+        .search-bar {
+            display: flex;
+            align-items: center;
+            background: #181818;
+            border: 1px solid #2c2c2c;
+            border-radius: 48px;
+            overflow: hidden;
+            transition: all 0.2s;
+        }
+        .search-bar:focus-within { border-color: #ff2d55; box-shadow: 0 0 0 2px rgba(255,45,85,0.2);}
+        .search-bar input {
+            width: 320px;
+            padding: 10px 20px;
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 14px;
+            outline: none;
+        }
+        .search-bar button {
+            padding: 10px 22px;
+            background: #2a2a2a;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 18px;
+            transition: 0.2s;
+        }
+        .search-bar button:hover { background: #ff2d55; }
+
+        .header-icons { display: flex; gap: 16px; }
+        .icon-btn {
+            background: none;
+            border: none;
+            color: #e0e0e0;
+            font-size: 22px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .icon-btn:hover { color: #ff2d55; transform: translateY(-2px); }
+
+        /* premium sidebar */
+        .sidebar {
+            position: fixed;
+            top: 68px;
+            left: 0;
+            width: 260px;
+            height: calc(100vh - 68px);
+            background: #0f0f0f;
+            backdrop-filter: blur(4px);
+            padding: 20px 0;
+            overflow-y: auto;
+            z-index: 99;
+            border-right: 1px solid #1f1f1f;
+        }
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            padding: 12px 28px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #b3b3b3;
+            font-weight: 500;
+            margin: 4px 12px;
+            border-radius: 14px;
+        }
+        .sidebar-item:hover, .sidebar-item.active {
+            background: #1f1f1f;
+            color: #ff2d55;
+        }
+        .sidebar-icon { font-size: 24px; }
+        .sidebar-divider { margin: 16px 20px; border-color: #222; }
+
+        .main-content {
+            margin-left: 260px;
+            margin-top: 68px;
+            padding: 28px 36px;
+            min-height: calc(100vh - 68px);
+        }
+
+        /* hero cinematic */
+        .hero-banner {
+            background: linear-gradient(125deg, #1a0b1f 0%, #0f172a 100%);
+            border-radius: 32px;
+            padding: 60px 40px;
+            margin-bottom: 48px;
+            text-align: center;
+            border: 1px solid rgba(255,45,85,0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        .hero-banner::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, #ff2d55 0%, transparent 70%);
+            opacity: 0.15;
+            border-radius: 50%;
+        }
+        .hero-banner h1 { font-size: 52px; margin-bottom: 18px; font-weight: 800; }
+        .hero-banner p { font-size: 18px; opacity: 0.85; margin-bottom: 32px; }
+        .hero-buttons { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; }
+        .hero-btn {
+            padding: 14px 34px;
+            font-size: 16px;
+            font-weight: 700;
+            border: none;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+        .hero-btn:hover { transform: translateY(-3px); filter: brightness(1.05); }
+        .movies-btn { background: #e74c3c; color: white; box-shadow: 0 8px 18px rgba(231,76,60,0.3);}
+        .sports-btn { background: #27ae60; color: white; box-shadow: 0 8px 18px rgba(39,174,96,0.3);}
+        .music-btn { background: #3498db; color: white; box-shadow: 0 8px 18px rgba(52,152,219,0.3);}
+
+        .categories {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 28px;
+            margin-bottom: 52px;
+        }
+        .category-card {
+            background: #131313;
+            border-radius: 28px;
+            padding: 34px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid #232323;
+        }
+        .category-card:hover { transform: translateY(-8px); background: #1c1c1c; border-color: #ff2d55; }
+        .category-icon { font-size: 64px; margin-bottom: 18px; }
+        .category-card h3 { font-size: 26px; margin-bottom: 8px; }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin: 40px 0 24px 0;
+        }
+        .section-header h2 { font-size: 28px; font-weight: 700; letter-spacing: -0.3px; }
+        .view-all { color: #ff2d55; font-weight: 600; cursor: pointer; transition: 0.2s; }
+        .view-all:hover { text-decoration: underline; }
+
+        .videos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 28px;
+            margin-bottom: 48px;
+        }
+        .video-card {
+            cursor: pointer;
+            transition: transform 0.25s, box-shadow 0.2s;
+            border-radius: 20px;
+            overflow: hidden;
+            background: #111;
+        }
+        .video-card:hover { transform: translateY(-6px); box-shadow: 0 20px 30px -12px rgba(0,0,0,0.6); }
+        .thumbnail {
+            position: relative;
+            aspect-ratio: 16 / 9;
+            overflow: hidden;
+        }
+        .thumbnail img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.4s;
+        }
+        .video-card:hover .thumbnail img { transform: scale(1.03); }
+        .duration {
+            position: absolute;
+            bottom: 10px;
+            right: 12px;
+            background: rgba(0,0,0,0.75);
+            padding: 4px 8px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .video-info { display: flex; gap: 14px; padding: 14px 14px 18px; }
+        .channel-avatar {
+            width: 42px;
+            height: 42px;
+            background: #1f1f1f;
+            border-radius: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            flex-shrink: 0;
+        }
+        .video-details h3 {
+            font-size: 15px;
+            line-height: 1.4;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+        .channel-name { font-size: 13px; color: #aaa; margin-bottom: 4px; }
+        .video-stats { font-size: 12px; color: #7a7a7a; }
+
+        .filter-buttons {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-bottom: 32px;
+        }
+        .filter-btn {
+            padding: 8px 20px;
+            background: #1e1e1e;
+            border: 1px solid #2c2c2c;
+            border-radius: 40px;
+            color: #e0e0e0;
+            cursor: pointer;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+        .filter-btn.active, .filter-btn:hover {
+            background: #ff2d55;
+            border-color: #ff2d55;
+            color: white;
+        }
+
+        .category-header {
+            padding: 44px 36px;
+            border-radius: 32px;
+            margin-bottom: 36px;
+            background-size: cover;
+        }
+        .movies-header { background: linear-gradient(115deg, #c0392b, #e74c3c); }
+        .sports-header { background: linear-gradient(115deg, #1e8449, #27ae60); }
+        .music-header { background: linear-gradient(115deg, #2980b9, #3498db); }
+        .category-header h1 { font-size: 42px; margin-bottom: 10px; }
+
+        .artist-card {
+            background: linear-gradient(145deg, #1f1f2a, #13131f);
+            border-radius: 28px;
+            padding: 40px;
+            display: flex;
+            align-items: center;
+            gap: 32px;
+            flex-wrap: wrap;
+            margin-bottom: 48px;
+            border: 1px solid #2a2a3a;
+        }
+        .artist-avatar {
+            width: 120px;
+            height: 120px;
+            background: rgba(255,45,85,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 68px;
+        }
+        .artist-info h3 { font-size: 20px; opacity: 0.9; }
+        .artist-info h2 { font-size: 40px; margin: 8px 0 12px; }
+        .listen-btn {
+            padding: 12px 28px;
+            background: white;
+            color: #111;
+            border: none;
+            border-radius: 60px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .listen-btn:hover { transform: scale(1.03); background: #ff2d55; color: white; }
+
+        .playlists-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 24px;
+            margin-top: 20px;
+        }
+        .playlist-card {
+            background: #141414;
+            border-radius: 24px;
+            padding: 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .playlist-card:hover { background: #1e1e1e; transform: translateY(-4px); }
+        .playlist-cover { font-size: 56px; margin-bottom: 16px; }
+
+        /* modal premium */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.96);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(16px);
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            width: 85%;
+            max-width: 1200px;
+            background: #050505;
+            border-radius: 32px;
+            overflow: hidden;
+            box-shadow: 0 40px 60px rgba(0,0,0,0.8);
+        }
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 28px;
+            background: rgba(0,0,0,0.6);
+            border: none;
+            color: white;
+            font-size: 30px;
+            cursor: pointer;
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            z-index: 10;
+        }
+        .video-player { width: 100%; aspect-ratio: 16 / 9; border: none; }
+
+        .api-notice {
+            background: #1f1a24;
+            border-left: 5px solid #ff2d55;
+            border-radius: 18px;
+            padding: 18px 24px;
+            margin: 20px 0;
+            font-size: 13px;
+            backdrop-filter: blur(4px);
+        }
+
+        .loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px;
+            gap: 16px;
+        }
+        .loading-spinner {
+            width: 44px;
+            height: 44px;
+            border: 3px solid #2c2c2c;
+            border-top-color: #ff2d55;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .page { display: none; animation: fadeUp 0.4s ease; }
+        .page.active { display: block; }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        @media (max-width: 860px) {
+            .sidebar { display: none; }
+            .main-content { margin-left: 0; padding: 20px; }
+            .search-bar input { width: 180px; }
+            .hero-banner h1 { font-size: 36px; }
+        }
+
+        footer {
+            background: #050505;
+            border-top: 1px solid #1c1c1c;
+            margin-top: 70px;
+            padding: 48px 0 24px;
+        }
+        .footer-content {
+            max-width: 1200px;
+            margin: auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 40px;
+            padding: 0 24px;
+        }
+        .footer-section a { display: block; color: #aaa; margin: 12px 0; cursor: pointer; text-decoration: none; }
+        .footer-section a:hover { color: #ff2d55; }
+        .social-links { display: flex; gap: 20px; font-size: 28px; }
+    </style>
+</head>
+<body>
+
+<header class="header">
+    <div class="logo" onclick="showPage('home')">
+        <span class="logo-icon">🎬⭐</span>
+        <span class="logo-text">MSM-Hub</span>
+    </div>
+    <div class="search-bar">
+        <input type="text" id="searchInput" placeholder="Search movies, sports, music..." onkeypress="if(event.key==='Enter') searchVideos()">
+        <button onclick="searchVideos()">🔍</button>
+    </div>
+    <div class="header-icons">
+        <button class="icon-btn">🎥</button>
+        <button class="icon-btn">🔔</button>
+        <button class="icon-btn">👤</button>
+    </div>
+</header>
+
+<div class="sidebar">
+    <div class="sidebar-item active" onclick="showPage('home')"><span class="sidebar-icon">🏠</span><span>Home</span></div>
+    <div class="sidebar-item" onclick="showPage('movies')"><span class="sidebar-icon">🎬</span><span>Movies</span></div>
+    <div class="sidebar-item" onclick="showPage('sports')"><span class="sidebar-icon">⚽</span><span>Sports</span></div>
+    <div class="sidebar-item" onclick="showPage('music')"><span class="sidebar-icon">🎵</span><span>Music</span></div>
+    <hr class="sidebar-divider">
+    <div class="sidebar-item"><span class="sidebar-icon">🔥</span><span>Trending</span></div>
+</div>
+
+<main class="main-content">
+    <div id="homePage" class="page active">
+        <div class="hero-banner">
+            <h1>MSM-Hub Experience</h1>
+            <p>Ultimate entertainment — Movies, Sports, Music powered by YouTube API</p>
+            <div class="hero-buttons">
+                <button class="hero-btn movies-btn" onclick="showPage('movies')">🎬 Explore Movies</button>
+                <button class="hero-btn sports-btn" onclick="showPage('sports')">⚽ Sports Arena</button>
+                <button class="hero-btn music-btn" onclick="showPage('music')">🎵 Music Universe</button>
+            </div>
+        </div>
+        <div class="categories">
+            <div class="category-card" onclick="showPage('movies')"><div class="category-icon">🍿</div><h3>Movies</h3><p>Trailers, recaps, exclusive clips</p></div>
+            <div class="category-card" onclick="showPage('sports')"><div class="category-icon">🏆</div><h3>Sports</h3><p>Highlights, match analysis</p></div>
+            <div class="category-card" onclick="showPage('music')"><div class="category-icon">🎧</div><h3>Music</h3><p>Music videos, live sessions</p></div>
+        </div>
+        <div id="apiNoticeHome"></div>
+        <div class="section-header"><h2>🔥 Trending on MSM-Hub</h2><a class="view-all" onclick="showPage('movies')">All →</a></div>
+        <div class="videos-grid" id="trendingVideos"><div class="loading"><div class="loading-spinner"></div> Loading trending...</div></div>
+    </div>
+
+    <div id="moviesPage" class="page">
+        <div class="category-header movies-header"><h1>🎬 Movies Universe</h1><p>Official trailers, behind the scenes & blockbusters</p></div>
+        <div class="filter-buttons" id="movieFilters">
+            <button class="filter-btn active" data-filter="all">All Movies</button>
+            <button class="filter-btn" data-filter="action movie trailer">Action</button>
+            <button class="filter-btn" data-filter="sci-fi movie trailer">Sci-Fi</button>
+            <button class="filter-btn" data-filter="comedy movie trailer">Comedy</button>
+        </div>
+        <div class="videos-grid" id="moviesGrid"><div class="loading"><div class="loading-spinner"></div>Loading movies...</div></div>
+    </div>
+
+    <div id="sportsPage" class="page">
+        <div class="category-header sports-header"><h1>⚽ Sports Arena</h1><p>Goals, slam dunks, epic moments</p></div>
+        <div class="filter-buttons" id="sportFilters">
+            <button class="filter-btn active" data-filter="all">All Sports</button>
+            <button class="filter-btn" data-filter="football highlights">Football</button>
+            <button class="filter-btn" data-filter="nba highlights">Basketball</button>
+            <button class="filter-btn" data-filter="tennis highlights">Tennis</button>
+        </div>
+        <div class="videos-grid" id="sportsGrid"><div class="loading"><div class="loading-spinner"></div>Loading sports...</div></div>
+    </div>
+
+    <div id="musicPage" class="page">
+        <div class="category-header music-header"><h1>🎵 Music Hub</h1><p>Hottest hits & iconic performances</p></div>
+        <div class="filter-buttons" id="musicFilters">
+            <button class="filter-btn active" data-filter="all">All Music</button>
+            <button class="filter-btn" data-filter="pop music video">Pop</button>
+            <button class="filter-btn" data-filter="rock music video">Rock</button>
+            <button class="filter-btn" data-filter="hip hop music video">Hip Hop</button>
+        </div>
+        <div class="artist-card">
+            <div class="artist-avatar">🎤</div>
+            <div class="artist-info"><h3>Artist Spotlight</h3><h2>The Weeknd</h2><p>Blinding Lights - 3B+ streams</p><button class="listen-btn" onclick="playVideo('fHI8X4OXluQ','The Weeknd - Blinding Lights (Official Video)','The Weeknd','3.8B views')">▶ Play Now</button></div>
+        </div>
+        <div class="videos-grid" id="musicGrid"><div class="loading"><div class="loading-spinner"></div>Loading music videos...</div></div>
+        <div class="section-header"><h2>📀 Editor's Playlists</h2></div>
+        <div class="playlists-grid">
+            <div class="playlist-card" onclick="playVideo('JGwWNGJdvx8','Summer Hits 2024 • Official Mix','Various','Trending')"><div class="playlist-cover">☀️</div><h3>Summer Anthems</h3><p>Top 50 chart</p></div>
+            <div class="playlist-card" onclick="playVideo('3t6bLugmJ8c','Rock Classics Collection','Rock Nation','14M plays')"><div class="playlist-cover">🎸</div><h3>Rock Legends</h3><p>Ultimate guitar riffs</p></div>
+        </div>
+    </div>
+    <footer><div class="footer-content"><div class="footer-section"><h4>MSM-Hub</h4><p>Your daily dose of Movies, Sports & Music. AI-powered recommendations.</p></div><div class="footer-section"><h4>Quick Links</h4><a onclick="showPage('movies')">Movies</a><a onclick="showPage('sports')">Sports</a><a onclick="showPage('music')">Music</a></div><div class="footer-section"><h4>Follow</h4><div class="social-links"><a href="#">📘</a><a href="#">🐦</a><a href="#">📷</a></div></div></div><div class="footer-bottom" style="text-align:center;padding:28px 0 12px;">© 2025 MSM-Hub • YouTube API Integration</div></footer>
+</main>
+
+<div id="videoModal" class="modal"><div class="modal-content"><button class="close-modal" onclick="closeVideo()">✕</button><iframe id="videoPlayer" class="video-player" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe><div class="video-info-modal" id="videoModalInfo" style="padding:18px 24px;background:#111;"><h3>Now playing</h3><p>Loading...</p></div></div></div>
+
+<script>
+    // ============== RAPIDAPI YOUTUBE v31 KEY (LIVE) ==============
+    const RAPIDAPI_KEY = 'a4d621c547msh600478ce09bc3ebp1e622bjsn6ea221ebbff1';
+    const YT_HOST = 'youtube-v31.p.rapidapi.com';
+
+    // Smart YouTube API call (search)
+    async function searchYouTube(query, maxResults = 16) {
+        if (!query) return [];
+        try {
+            const url = `https://youtube-v31.p.rapidapi.com/search?q=${encodeURIComponent(query)}&part=snippet&type=video&maxResults=${maxResults}&order=relevance`;
+            const response = await fetch(url, {
+                method: 'GET',
+                headers: {
+                    'x-rapidapi-key': RAPIDAPI_KEY,
+                    'x-rapidapi-host': YT_HOST
+                }
+            });
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const data = await response.json();
+            if (!data.items || !Array.isArray(data.items)) return [];
+            return data.items.map(item => {
+                const videoId = item.id?.videoId || '';
+                const snippet = item.snippet || {};
+                const thumb = snippet.thumbnails?.high?.url || snippet.thumbnails?.medium?.url || `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+                return {
+                    videoId,
+                    title: snippet.title || 'Untitled',
+                    channel: snippet.channelTitle || 'Channel',
+                    views: '',
+                    time: snippet.publishedAt ? new Date(snippet.publishedAt).toLocaleDateString() : '',
+                    duration: '',
+                    thumb: thumb,
+                    icon: '🎬'
+                };
+            }).filter(v => v.videoId);
+        } catch (err) {
+            console.warn('YouTube API fallback triggered:', err);
+            return null;
+        }
+    }
+
+    // Premium curated fallback (fully designed for professional demo)
+    const FALLBACK_DATA = {
+        trending: [
+            { videoId:'b1kbLwvqugk', title:'Taylor Swift - Anti-Hero', channel:'Taylor Swift', views:'156M views', time:'2022', thumb:'https://i.ytimg.com/vi/b1kbLwvqugk/hqdefault.jpg', icon:'🔥' },
+            { videoId:'ByXuk9QqQkk', title:'Avengers Endgame Trailer', channel:'Marvel', views:'72M', time:'2019', thumb:'https://i.ytimg.com/vi/ByXuk9QqQkk/hqdefault.jpg', icon:'🔥' },
+            { videoId:'wgdBEJNkEhM', title:'Best Champions League Goals', channel:'UEFA', views:'20M', time:'2023', thumb:'https://i.ytimg.com/vi/wgdBEJNkEhM/hqdefault.jpg', icon:'🔥' },
+            { videoId:'fHI8X4OXluQ', title:'The Weeknd - Blinding Lights', channel:'TheWeeknd', views:'3.8B', time:'2020', thumb:'https://i.ytimg.com/vi/fHI8X4OXluQ/hqdefault.jpg', icon:'🎵' }
+        ],
+        movies: [
+            { videoId:'ByXuk9QqQkk', title:'Avengers: Endgame Trailer', channel:'Marvel', views:'72M', time:'2019', thumb:'https://i.ytimg.com/vi/ByXuk9QqQkk/hqdefault.jpg', icon:'🎬' },
+            { videoId:'JfVOs4VSpmA', title:'Spider-Man: No Way Home', channel:'Sony', views:'35M', time:'2021', thumb:'https://i.ytimg.com/vi/JfVOs4VSpmA/hqdefault.jpg', icon:'🎬' },
+            { videoId:'giXco2jaZ_4', title:'The Dark Knight Trailer', channel:'Warner Bros', views:'30M', time:'2008', thumb:'https://i.ytimg.com/vi/giXco2jaZ_4/hqdefault.jpg', icon:'🎬' },
+            { videoId:'sY1S34973zA', title:'Avatar: The Way of Water', channel:'20th Century', views:'62M', time:'2022', thumb:'https://i.ytimg.com/vi/sY1S34973zA/hqdefault.jpg', icon:'🎬' }
+        ],
+        sports: [
+            { videoId:'wgdBEJNkEhM', title:'Greatest UCL Goals', channel:'UEFA', views:'20M', time:'2023', thumb:'https://i.ytimg.com/vi/wgdBEJNkEhM/hqdefault.jpg', icon:'⚽' },
+            { videoId:'ov3-yBJMRoU', title:'LeBron James Top 10 Plays', channel:'NBA', views:'10M', time:'2024', thumb:'https://i.ytimg.com/vi/ov3-yBJMRoU/hqdefault.jpg', icon:'🏀' },
+            { videoId:'WoE1KMn50BY', title:'Djokovic Best Points', channel:'ATP', views:'5M', time:'2023', thumb:'https://i.ytimg.com/vi/WoE1KMn50BY/hqdefault.jpg', icon:'🎾' }
+        ],
+        music: [
+            { videoId:'b1kbLwvqugk', title:'Taylor Swift - Anti-Hero', channel:'Taylor Swift', views:'156M', time:'2022', thumb:'https://i.ytimg.com/vi/b1kbLwvqugk/hqdefault.jpg', icon:'🎵' },
+            { videoId:'fHI8X4OXluQ', title:'The Weeknd - Blinding Lights', channel:'The Weeknd', views:'3.8B', time:'2020', thumb:'https://i.ytimg.com/vi/fHI8X4OXluQ/hqdefault.jpg', icon:'🎵' },
+            { videoId:'H5v3kku4y6Q', title:'Ed Sheeran - Shape of You', channel:'Ed Sheeran', views:'5.8B', time:'2017', thumb:'https://i.ytimg.com/vi/H5v3kku4y6Q/hqdefault.jpg', icon:'🎵' }
+        ]
+    };
+
+    let moviesCache = [], sportsCache = [], musicCache = [], trendingCache = [];
+    let apiAvailable = true;
+
+    async function fetchWithFallback(category, query, fallbackArray) {
+        const results = await searchYouTube(query, 12);
+        if (results && results.length > 0) return results;
+        apiAvailable = false;
+        showApiMessage(false);
+        return fallbackArray;
+    }
+
+    function showApiMessage(working) {
+        const container = document.getElementById('apiNoticeHome');
+        if (!container) return;
+        if (!working) {
+            container.innerHTML = `<div class="api-notice">⚠️ Using premium fallback content (API rate limit). Replace RAPIDAPI_KEY for live YouTube data. <strong>MSM-Hub experience remains fully functional.</strong></div>`;
+        } else container.innerHTML = '';
+    }
+
+    async function loadAll() {
+        document.getElementById('trendingVideos').innerHTML = '<div class="loading"><div class="loading-spinner"></div> Loading trending ...</div>';
+        document.getElementById('moviesGrid').innerHTML = '<div class="loading"><div class="loading-spinner"></div> Loading movies ...</div>';
+        document.getElementById('sportsGrid').innerHTML = '<div class="loading"><div class="loading-spinner"></div> Loading sports ...</div>';
+        document.getElementById('musicGrid').innerHTML = '<div class="loading"><div class="loading-spinner"></div> Loading music ...</div>';
+        
+        const trendingRaw = await searchYouTube('trending viral entertainment', 8);
+        trendingCache = (trendingRaw && trendingRaw.length) ? trendingRaw : FALLBACK_DATA.trending;
+        
+        const moviesRaw = await searchYouTube('official movie trailer 2025 blockbuster', 12);
+        moviesCache = (moviesRaw && moviesRaw.length) ? moviesRaw : FALLBACK_DATA.movies;
+        
+        const sportsRaw = await searchYouTube('sports highlights premier league nba', 12);
+        sportsCache = (sportsRaw && sportsRaw.length) ? sportsRaw : FALLBACK_DATA.sports;
+        
+        const musicRaw = await searchYouTube('official music video 2024 hits', 12);
+        musicCache = (musicRaw && musicRaw.length) ? musicRaw : FALLBACK_DATA.music;
+        
+        if (!trendingRaw && !moviesRaw && !sportsRaw && !musicRaw) apiAvailable = false;
+        showApiMessage(apiAvailable);
+        
+        renderGrid('trendingVideos', trendingCache);
+        renderGrid('moviesGrid', moviesCache);
+        renderGrid('sportsGrid', sportsCache);
+        renderGrid('musicGrid', musicCache);
+    }
+
+    function renderGrid(elementId, items) {
+        const container = document.getElementById(elementId);
+        if (!container) return;
+        if (!items || items.length === 0) { container.innerHTML = '<div class="loading">No results found</div>'; return; }
+        container.innerHTML = items.map(v => `
+            <div class="video-card" onclick="playVideo('${escapeHtml(v.videoId)}','${escapeHtml(v.title)}','${escapeHtml(v.channel)}','${escapeHtml(v.views)}')">
+                <div class="thumbnail"><img src="${escapeHtml(v.thumb)}" alt="${escapeHtml(v.title)}" onerror="this.src='https://i.ytimg.com/vi/${v.videoId}/hqdefault.jpg'">${v.duration ? `<span class="duration">${v.duration}</span>` : ''}</div>
+                <div class="video-info"><div class="channel-avatar">${v.icon || '🎬'}</div><div class="video-details"><h3>${escapeHtml(v.title.substring(0,70))}</h3><p class="channel-name">${escapeHtml(v.channel)}</p><p class="video-stats">${escapeHtml(v.views)} • ${escapeHtml(v.time)}</p></div></div>
+            </div>
+        `).join('');
+    }
+
+    function escapeHtml(str) { if(!str) return ''; return String(str).replace(/[&<>]/g, function(m){if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+
+    // Filter handlers (API live filters)
+    async function filterMovies(category) {
+        if (category === 'all') { renderGrid('moviesGrid', moviesCache); return; }
+        document.getElementById('moviesGrid').innerHTML = '<div class="loading"><div class="loading-spinner"></div> Searching ...</div>';
+        const res = await searchYouTube(category, 12);
+        renderGrid('moviesGrid', (res && res.length) ? res : moviesCache);
+    }
+    async function filterSports(category) {
+        if (category === 'all') { renderGrid('sportsGrid', sportsCache); return; }
+        document.getElementById('sportsGrid').innerHTML = '<div class="loading"><div class="loading-spinner"></div> Loading ...</div>';
+        const res = await searchYouTube(category, 12);
+        renderGrid('sportsGrid', (res && res.length) ? res : sportsCache);
+    }
+    async function filterMusic(category) {
+        if (category === 'all') { renderGrid('musicGrid', musicCache); return; }
+        document.getElementById('musicGrid').innerHTML = '<div class="loading"><div class="loading-spinner"></div> Loading ...</div>';
+        const res = await searchYouTube(category, 12);
+        renderGrid('musicGrid', (res && res.length) ? res : musicCache);
+    }
+    async function searchVideos() {
+        const q = document.getElementById('searchInput').value.trim();
+        if (!q) return;
+        showPage('home');
+        document.getElementById('trendingVideos').innerHTML = '<div class="loading"><div class="loading-spinner"></div> Searching ...</div>';
+        const results = await searchYouTube(q, 16);
+        if (results && results.length) renderGrid('trendingVideos', results);
+        else renderGrid('trendingVideos', FALLBACK_DATA.trending);
+    }
+    
+    function playVideo(id, title, channel, stats) {
+        if (!id) return;
+        const player = document.getElementById('videoPlayer');
+        const infoDiv = document.getElementById('videoModalInfo');
+        player.src = `https://www.youtube.com/embed/${id}?autoplay=1&rel=0&modestbranding=1`;
+        infoDiv.innerHTML = `<h3 style="margin-bottom:5px;">${escapeHtml(title)}</h3><p>${escapeHtml(channel)} ${stats ? '• '+escapeHtml(stats) : ''}</p>`;
+        document.getElementById('videoModal').classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+    function closeVideo() { document.getElementById('videoPlayer').src = ''; document.getElementById('videoModal').classList.remove('active'); document.body.style.overflow = ''; }
+    function showPage(page) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById(page + 'Page').classList.add('active');
+        document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+        if (page === 'home') document.querySelectorAll('.sidebar-item')[0].classList.add('active');
+        if (page === 'movies') document.querySelectorAll('.sidebar-item')[1].classList.add('active');
+        if (page === 'sports') document.querySelectorAll('.sidebar-item')[2].classList.add('active');
+        if (page === 'music') document.querySelectorAll('.sidebar-item')[3].classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // setup filter events
+    function initFilters() {
+        document.querySelectorAll('#movieFilters .filter-btn').forEach(btn => btn.addEventListener('click', (e) => {
+            document.querySelectorAll('#movieFilters .filter-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active');
+            filterMovies(btn.dataset.filter === 'all' ? 'all' : btn.innerText.trim() + ' movie trailer');
+        }));
+        document.querySelectorAll('#sportFilters .filter-btn').forEach(btn => btn.addEventListener('click', (e) => {
+            document.querySelectorAll('#sportFilters .filter-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active');
+            filterSports(btn.dataset.filter === 'all' ? 'all' : btn.innerText.trim() + ' highlights');
+        }));
+        document.querySelectorAll('#musicFilters .filter-btn').forEach(btn => btn.addEventListener('click', (e) => {
+            document.querySelectorAll('#musicFilters .filter-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active');
+            filterMusic(btn.dataset.filter === 'all' ? 'all' : btn.innerText.trim() + ' music video');
+        }));
+    }
+
+    document.getElementById('videoModal').addEventListener('click', (e) => { if(e.target === document.getElementById('videoModal')) closeVideo(); });
+    loadAll();
+    initFilters();
+    window.showPage = showPage; window.searchVideos = searchVideos; window.playVideo = playVideo; window.closeVideo = closeVideo;
+</script>
+</body>
+</html>
